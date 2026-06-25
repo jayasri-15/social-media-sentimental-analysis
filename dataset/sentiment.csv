@@ -1,0 +1,31 @@
+text,sentiment
+I love this phone,positive
+Amazing service,positive
+Excellent product,positive
+Fantastic app,positive
+Very happy with this purchase,positive
+This is awesome,positive
+Great experience,positive
+Best product ever,positive
+Highly recommended,positive
+I am satisfied,positive
+Worst experience ever,negative
+I hate this app,negative
+Terrible service,negative
+Very disappointed,negative
+Bad product,negative
+Poor quality,negative
+Waste of money,negative
+Not recommended,negative
+This is horrible,negative
+Very bad experience,negative
+The product is okay,neutral
+Nothing special,neutral
+Average experience,neutral
+It works fine,neutral
+Not bad not good,neutral
+Normal product,neutral
+Acceptable quality,neutral
+Neither good nor bad,neutral
+Okay service,neutral
+Moderate performance,neutral
