@@ -1,15 +1,34 @@
+
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
+import joblib
+import os
 
-# Page Configuration
+
+# 1. Configure Streamlit page
 st.set_page_config(
     page_title="Social Media Sentiment Analysis",
     page_icon="💬",
     layout="centered"
 )
 
-# Title
+
+# 2. Load the trained machine learning model
+@st.cache_resource
+def load_model():
+    return joblib.load("model/sentiment_model.pkl")
+
+
+# 3. Check whether the trained model exists
+if not os.path.exists("model/sentiment_model.pkl"):
+    st.error("Trained model not found. Please run train.py first.")
+    st.stop()
+
+model = load_model()
+
+
+# 4. Display project title
 st.markdown(
     """
     <h1 style='text-align:center; color:#4CAF50;'>
@@ -21,82 +40,52 @@ st.markdown(
 
 st.write("Analyze reviews, comments, and social media posts.")
 
-# Session State for History
+
+# 5. Initialize sentiment history
 if "history" not in st.session_state:
     st.session_state.history = []
 
-# User Input
+
+# 6. Get review from the user
 user_input = st.text_area(
     "✍️ Enter your review:",
     placeholder="Type your review here..."
 )
 
-# Analyze Button
+
+# 7. Analyze sentiment when the button is clicked
 if st.button("🔍 Analyze Sentiment"):
 
     if user_input.strip() == "":
-        st.warning("⚠️ Please enter some text.")
+        st.warning("Please enter some text.")
 
     else:
 
-        text = user_input.lower().strip()
+        # 8. Predict sentiment using the trained model
+        prediction = model.predict([user_input])[0]
 
-        # Sentiment Rules
-        if "excellent" in text:
-            score = 95
-            sentiment = "Positive"
+        # 9. Get probability for each sentiment class
+        probabilities = model.predict_proba([user_input])[0]
 
-        elif "amazing" in text:
-            score = 90
-            sentiment = "Positive"
+        classes = model.classes_
 
-        elif "great" in text:
-            score = 85
-            sentiment = "Positive"
+        # 10. Calculate the highest estimated probability
+        confidence = max(probabilities) * 100
 
-        elif "good" in text:
-            score = 70
-            sentiment = "Neutral"
+        sentiment = str(prediction).capitalize()
 
-        elif "okay" in text:
-            score = 60
-            sentiment = "Neutral"
-
-        elif "average" in text:
-            score = 55
-            sentiment = "Neutral"
-
-        elif "bad" in text:
-            score = 40
-            sentiment = "Negative"
-
-        elif "terrible" in text:
-            score = 20
-            sentiment = "Negative"
-
-        elif "worst" in text:
-            score = 5
-            sentiment = "Negative"
-
-        else:
-            score = 50
-            sentiment = "Neutral"
-
-        # Save History
-        st.session_state.history.append(
-            {
-                "Review": user_input,
-                "Sentiment": sentiment,
-                "Score": score
-            }
-        )
+        # 11. Store result in session history
+        st.session_state.history.append({
+            "Review": user_input,
+            "Sentiment": sentiment,
+            "Confidence": round(confidence, 2)
+        })
 
         st.markdown("---")
 
-        # Result Display
+        # 12. Display predicted sentiment
         if sentiment == "Positive":
             st.success("😊 Positive Sentiment")
-            st.balloons()
 
         elif sentiment == "Negative":
             st.error("😡 Negative Sentiment")
@@ -104,21 +93,41 @@ if st.button("🔍 Analyze Sentiment"):
         else:
             st.info("😐 Neutral Sentiment")
 
-        # Score
-        st.metric("Sentiment Score", f"{score}%")
-        st.progress(score)
+        # 13. Display estimated confidence
+        st.metric(
+            "Model Confidence (Estimated)",
+            f"{confidence:.2f}%"
+        )
 
-# History Section
+        st.progress(int(confidence))
+
+        # 14. Display probability distribution
+        st.subheader("Sentiment Probability Distribution")
+
+        for label, probability in zip(classes, probabilities):
+
+            st.write(
+                f"{label}: {probability * 100:.2f}%"
+            )
+
+            st.progress(float(probability))
+
+
+# 15. Display sentiment history
 if len(st.session_state.history) > 0:
 
     st.markdown("---")
+
     st.subheader("📜 Sentiment History")
 
     df = pd.DataFrame(st.session_state.history)
 
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(
+        df,
+        use_container_width=True
+    )
 
-    # Pie Chart
+    # 16. Display sentiment distribution
     st.subheader("📊 Sentiment Distribution")
 
     sentiment_counts = df["Sentiment"].value_counts()
@@ -135,6 +144,11 @@ if len(st.session_state.history) > 0:
 
     st.pyplot(fig)
 
-# Footer
+
+# 17. Footer
 st.markdown("---")
-st.caption("Built with Streamlit, Pandas and Matplotlib")
+
+st.caption(
+    "Built with Python, Scikit-learn, Joblib and Streamlit"
+)
+nd Matplotlib")
